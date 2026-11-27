@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#121014">
+<meta name="theme-color" content="#0d0608">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <title>Tempo</title>
 <style>
 :root{--bg:#121014;--card:#1c191f;--line:#2e2932;--text:#ece6ee;--muted:#9a93a0;--accent:#c9a46a;}
@@ -89,12 +91,62 @@ body.stage .img{max-width:720px}
 body.stage .normalonly{display:none}
 body.stage .stageonly{display:flex}
 .stageonly{display:none;justify-content:center;gap:10px;margin-top:16px}
+
+/* ===== Velvet theme ===== */
+:root{--bg:#0d0608;--card:rgba(38,12,20,.62);--line:rgba(232,160,122,.16);--text:#f5e8ea;--muted:#bf9ca4;--accent:#e8a07a;--wine:#5a1427;--glow:rgba(232,120,110,.35);--serif:"Cormorant Garamond",Georgia,serif}
+@media (prefers-color-scheme:light){:root{--bg:#f6e9e7;--card:rgba(255,246,244,.78);--line:rgba(120,30,50,.16);--text:#2a0f17;--muted:#7d5560;--accent:#a8455a;--wine:#e9c9cf;--glow:rgba(168,69,90,.22)}}
+html,body{font-family:Jost,system-ui,-apple-system,sans-serif;font-weight:300;letter-spacing:.2px}
+body{background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:radial-gradient(40% 35% at 20% 15%,var(--wine),transparent 70%),radial-gradient(35% 30% at 85% 80%,rgba(140,30,60,.45),transparent 70%),radial-gradient(30% 25% at 70% 20%,rgba(232,160,122,.12),transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate;filter:blur(10px)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.06)}100%{transform:translate(-2%,3%) scale(1.02)}}
+h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:46px;letter-spacing:1px;margin:6px 0 0;
+  background:linear-gradient(100deg,var(--text) 20%,var(--accent) 60%,var(--text) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{-webkit-text-fill-color:var(--muted);font-family:Jost,sans-serif;font-style:normal}
+h3{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.4px}
+.sub{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);
+  box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+button,.btn,select{border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:Jost,sans-serif;font-weight:400;transition:box-shadow .3s,border-color .3s,background .3s}
+button:hover,.btn:hover{border-color:var(--accent);box-shadow:0 0 18px var(--glow)}
+button.primary,.btn.primary{background:linear-gradient(135deg,#7a1a33,#c0566a 60%,var(--accent));color:#fff4f0;border-color:transparent;box-shadow:0 4px 22px var(--glow)}
+button.on{background:linear-gradient(135deg,#7a1a33,var(--accent));color:#fff4f0;border-color:transparent;box-shadow:0 0 22px var(--glow)}
+select{border-radius:12px}
+.stat b{font-family:var(--serif);font-size:32px;font-weight:600;color:var(--text)}
+.tag{border-color:var(--line);color:var(--accent);background:rgba(232,160,122,.06)}
+.timeline{background:rgba(255,255,255,.05)}
+.timeline .sec{background:linear-gradient(180deg,var(--accent),#b03a55)}
+#pos h2{font-family:var(--serif);font-style:italic;font-weight:600;font-size:44px;letter-spacing:.5px;text-shadow:0 0 30px var(--glow)}
+#pos .lvl{text-transform:uppercase;letter-spacing:3px;font-size:13px;color:var(--accent)}
+#pos p{font-family:var(--serif);font-size:23px;line-height:1.4}
+.pace{font-family:var(--serif);font-style:italic;font-size:21px}
+.img{border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 50% 40%,rgba(232,120,110,.10),transparent 70%);box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+.pulse{width:22px;height:22px;background:radial-gradient(circle,#ffd2c2,var(--accent) 45%,#b03a55);box-shadow:0 0 14px var(--glow);opacity:.35;transition:opacity .12s,transform .12s,box-shadow .12s}
+.pulse.on{opacity:1;transform:scale(1.5);box-shadow:0 0 34px 8px var(--glow)}
+#upNext{border-color:var(--accent);border-radius:18px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 36px rgba(0,0,0,.5),0 0 24px var(--glow)}
+#upNext .tx b{font-family:var(--serif);font-style:italic;font-size:20px}
+.flames button.lit{box-shadow:0 0 18px var(--glow)}
+textarea,#spClient{background:rgba(0,0,0,.2)!important}
+body.stage{background:#070304}
+body.stage::before{animation-duration:18s;opacity:.9}
+body.stage #pos h2{font-size:68px}
+body.stage #pos p{font-size:28px}
+body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+@media (max-width:600px){#upNext{width:150px;right:10px;bottom:10px}#upNext .tx b{font-size:17px}}
+@media (prefers-color-scheme:light){.img{box-shadow:inset 0 0 30px rgba(120,30,50,.08)}.card{box-shadow:0 8px 30px rgba(90,20,40,.10)}}
+.lvbar{height:10px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:10px}
+.lvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b03a55,var(--accent));transition:width .25s}
+.stopall{background:transparent;border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v12</span></h1>
-  <p class="sub">Play music. It breaks down each song and picks Kama Sutra positions that fit, holding each one about as long as couples usually do.</p>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v13</span></h1>
+  <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
     <label class="btn primary" for="songsIn">Add songs</label>
@@ -106,6 +158,7 @@ body.stage .stageonly{display:flex}
   <div class="row" style="margin-top:10px">
     <button id="spBtn">Connect Spotify</button>
     <button id="ytBtn">YouTube Music</button>
+    <button id="lvBtn">Lovense toys</button>
   </div>
   <div class="note" id="status">Not started</div>
   <div class="heard" id="heard"></div>
@@ -161,6 +214,28 @@ body.stage .stageonly{display:flex}
     <h3>YouTube Music</h3>
     <div class="note" style="margin-top:0">YouTube Music has no public connection for other apps, so Tempo listens to it instead. Play YouTube Music out loud on any speaker, then tap Listen to the room. Tempo reads the beat and energy live and notices when a new song starts.</div>
     <div class="row" style="margin-top:10px"><button class="primary" id="ytListen">Listen to the room</button></div>
+  </div>
+
+  <div class="card manual" id="lvCard">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Lovense</h3><button class="stopall" id="lvStop">Stop toys</button></div>
+    <div class="note" style="margin-top:0">Tempo drives your toys with the music: pulses on the beat, stronger when the song builds, softer when it eases off, and it changes with each position.</div>
+    <ol class="note" style="padding-left:20px">
+      <li>Open the Lovense Remote app and connect your toys.</li>
+      <li>In Lovense Remote, go to Discover, then Game Mode, and turn on Game Mode.</li>
+      <li>Game Mode shows a Local IP and an HTTPS port. Type them below.</li>
+      <li>Keep this device on the same Wi-Fi as that phone.</li>
+    </ol>
+    <div class="row">
+      <input id="lvIp" placeholder="Local IP, like 192.168.1.100" inputmode="decimal" style="flex:2;min-width:180px;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text)">
+      <input id="lvPort" placeholder="Port" value="30010" inputmode="numeric" style="flex:1;min-width:80px;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text)">
+    </div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="lvGo">Connect toys</button><button id="lvSync">Sync: off</button><button id="lvTest">Test buzz</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><label for="lvMax">Strongest it goes</label><span class="note" id="lvMaxV" style="margin:0"></span></div>
+    <input type="range" id="lvMax" min="2" max="20" value="14">
+    <div class="row" style="justify-content:space-between;margin-top:8px"><label for="lvStyle">Feel</label>
+      <select id="lvStyle"><option value="beat">Pulse on the beat</option><option value="wave">Slow waves</option><option value="steady">Steady, follows energy</option></select></div>
+    <div class="lvbar"><i id="lvLevel"></i></div>
+    <div class="note" id="lvStatus"></div>
   </div>
 
   <div class="card manual" id="liveCard">
@@ -722,6 +797,57 @@ async function spPoll(force){
 // check again right away when coming back from the Spotify app
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='spotify')spPoll()});
 
+
+/* ---------------- Lovense (Game Mode, local network) ---------------- */
+const lv={on:false,url:null,toys:[],last:'',lastAt:0,paused:false};
+$('lvIp').value=store.get('lvIp','');$('lvPort').value=store.get('lvPort','30010');$('lvMax').value=store.get('lvMax',14);$('lvStyle').value=store.get('lvStyle','beat');
+const lvMaxDraw=()=>$('lvMaxV').textContent=$('lvMax').value+' of 20';lvMaxDraw();
+$('lvMax').oninput=()=>{store.set('lvMax',$('lvMax').value);lvMaxDraw();lv.last=''};
+$('lvStyle').onchange=()=>{store.set('lvStyle',$('lvStyle').value);lv.last=''};
+$('lvBtn').onclick=()=>{$('lvCard').classList.toggle('show')};
+function lvBase(){
+  const ip=$('lvIp').value.trim(),port=$('lvPort').value.trim()||'30010';
+  if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip))return null;
+  return location.protocol==='https:'||port==='30010'?'https://'+ip.replace(/\./g,'-')+'.lovense.club:'+port:'http://'+ip+':'+port;
+}
+async function lvSend(body){
+  if(!lv.url)return null;
+  try{const r=await fetch(lv.url+'/command',{method:'POST',headers:{'Content-Type':'application/json','X-platform':'Tempo'},body:JSON.stringify(body)});
+    return await r.json()}catch(e){$('lvStatus').textContent='Lost contact with Lovense Remote. Check Game Mode is still on and both devices are on the same Wi-Fi.';return null}
+}
+$('lvGo').onclick=async()=>{
+  const u=lvBase();if(!u){$('lvStatus').textContent='Type the Local IP from Game Mode, like 192.168.1.100.';return}
+  store.set('lvIp',$('lvIp').value.trim());store.set('lvPort',$('lvPort').value.trim());
+  lv.url=u;$('lvStatus').textContent='Connecting...';
+  const j=await lvSend({command:'GetToys'});
+  if(!j||j.code!==200){lv.url=null;$('lvStatus').textContent='Could not reach Lovense Remote. Check the IP and port, that Game Mode is on, and that both devices are on the same Wi-Fi.';return}
+  let toys={};try{toys=typeof j.data.toys==='string'?JSON.parse(j.data.toys):j.data.toys||{}}catch(e){}
+  lv.toys=Object.values(toys).map(t=>(t.nickName||t.name||'toy')+(t.status==1||t.status==='1'?'':' (not connected)'));
+  $('lvStatus').textContent=lv.toys.length?'Connected: '+lv.toys.join(', ')+'. Turn Sync on to follow the music.':'Connected to Lovense Remote, but no toys are paired in the app yet.';
+  $('lvBtn').textContent='Lovense connected';
+};
+$('lvSync').onclick=()=>{if(!lv.url){$('lvStatus').textContent='Connect first.';return}lv.on=!lv.on;$('lvSync').textContent='Sync: '+(lv.on?'on':'off');$('lvSync').classList.toggle('on',lv.on);lv.last='';if(!lv.on)lvStopAll()};
+$('lvTest').onclick=()=>lvSend({command:'Function',action:'Vibrate:'+Math.min(8,+$('lvMax').value),timeSec:2,apiVer:1});
+function lvStopAll(){$('lvLevel').style.width='0';lv.last='';return lvSend({command:'Function',action:'Stop',timeSec:0,apiVer:1})}
+$('lvStop').onclick=()=>{lv.on=false;$('lvSync').textContent='Sync: off';$('lvSync').classList.remove('on');lvStopAll()};
+// how hard: song energy at this moment, a little extra for energetic positions, capped by the user's max
+function lvLevel(){const x=clamp(.75*curIntensity()+.25*(current?current.i:.4));return Math.max(1,Math.round(1+x*(+$('lvMax').value-1)))}
+function lvTick(){
+  if(!lv.on||!lv.url)return;
+  const paused=(songMode()&&isPaused())||!current;
+  if(paused){if(!lv.paused){lv.paused=true;lvStopAll()}return}lv.paused=false;
+  const lvl=lvLevel(),bpm=curBpm()||90,b=bpm>=130?bpm/2:bpm,st=$('lvStyle').value;
+  const key=[st,lvl,Math.round(b),current.id].join('|');
+  $('lvLevel').style.width=(lvl/20*100)+'%';
+  if(key===lv.last&&Date.now()-lv.lastAt<20000)return;
+  lv.last=key;lv.lastAt=Date.now();
+  if(st==='steady'){lvSend({command:'Function',action:'Vibrate:'+lvl,timeSec:25,apiVer:1});return}
+  let step,strengths=[];
+  if(st==='beat'){step=Math.max(100,Math.round(30000/b));const lo=Math.max(0,Math.round(lvl*.3));for(let i=0;i<48;i++)strengths.push(i%2?lo:lvl)}
+  else{step=Math.max(100,Math.round(60000/b/4));for(let i=0;i<48;i++){const ph=(i%16)/16;strengths.push(Math.round(lvl*(.35+.65*(.5-.5*Math.cos(ph*2*Math.PI)))))}}
+  lvSend({command:'Pattern',rule:'V:1;F:v;S:'+step+'#',strength:strengths.join(';'),timeSec:25,apiVer:2});
+}
+
 /* ---------------- live mic ---------------- */
 let ctx,analyser,stream,timer=null,freq,timeBuf,prevMag=null,onsetBuf=[],bpmHist=[];
 const live={bpm:0,energy:0,bright:0,pulse:0,intensity:0,quiet:0,songStart:0};
@@ -781,6 +907,7 @@ function tapTick(){if(mode!=='tap'||!current||locked||paceMult()===0)return;if((
 
 function setMode(m){mode=m;$('songCard').classList.toggle('show',m==='file'||m==='spotify');$('queue').style.display=m==='file'?'':'none';$('liveCard').classList.toggle('show',m==='mic');$('manualCard').classList.toggle('show',m==='tap')}
 setInterval(()=>{if(songMode())fileLoop();if(mode==='tap')tapTick();renderHold();renderSess();guide.tick();renderUpNext()},250);
+setInterval(lvTick,1000);
 
 /* ---------------- voice ---------------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,voiceOn=false;
@@ -805,7 +932,8 @@ function handleSpeech(raw){
   else if(/\b(slow|slower|softer|gentle|easy|calm|sensual)\b/.test(t)){bias=Math.max(-.3,bias-.15);manualNext('voice');say('slower')}
   else if(/\b(fast|faster|harder|more|wild|intense|up)\b/.test(t)){bias=Math.min(.3,bias+.15);manualNext('voice');say('faster')}
   else if(/\b(switch|next|change|new|another|skip|different)\b/.test(t)){manualNext('voice');say('next position')}
-  else if(/\b(pause|stop)\b/.test(t)){if(mode==='spotify')spCmd('pause');audio.pause();$('playBtn').textContent='Play';say('paused')}
+  else if(/\b(stop (the )?toys?|toys? (off|stop))\b/.test(t)){$('lvStop').click();say('toys stopped')}
+  else if(/\b(pause|stop)\b/.test(t)){if(lv.on)lvStopAll();if(mode==='spotify')spCmd('pause');audio.pause();$('playBtn').textContent='Play';say('paused')}
   else if(/\b(play|resume|start)\b/.test(t)){if(mode==='spotify'){spCmd('play');say('playing');return}audio.play().then(()=>$('playBtn').textContent='Pause').catch(()=>{});say('playing')}
   else $('heard').textContent='Heard "'+raw.trim()+'" · no command';
 }
@@ -901,7 +1029,7 @@ function sessSong(s){if(!sess)sessStart();sess.songs.push({name:s.name,bpm:Math.
 function sessCmd(){if(sess)sess.cmds++}
 function renderSess(){if(!sess){return}$('sessInfo').textContent='In progress · '+fmt((Date.now()-sess.start)/1000)+' · '+sess.log.length+' position'+(sess.log.length===1?'':'s')+' · '+sess.songs.length+' song'+(sess.songs.length===1?'':'s')}
 let rating=0;
-$('endBtn').onclick=()=>{if(!sess)return;guide.cooldown();sessLogEnd();sess.end=Date.now();audio.pause();$('playBtn').textContent='Play';rating=0;drawFlames();$('rateNotes').value='';$('rateBox').classList.add('show')};
+$('endBtn').onclick=()=>{if(!sess)return;if(lv.on)lvStopAll();guide.cooldown();sessLogEnd();sess.end=Date.now();audio.pause();$('playBtn').textContent='Play';rating=0;drawFlames();$('rateNotes').value='';$('rateBox').classList.add('show')};
 function drawFlames(){const f=$('flames');f.innerHTML='';for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='🔥';b.className=i<=rating?'lit':'';b.setAttribute('aria-label',i+' of 5');b.onclick=()=>{rating=i;drawFlames()};f.appendChild(b)}}
 $('rateSave').onclick=async()=>{sess.rating=rating||null;sess.notes=$('rateNotes').value.trim();await sessions.save(sess);closeSess()};
 $('rateDiscard').onclick=()=>closeSess();
