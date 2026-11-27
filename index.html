@@ -145,7 +145,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v18</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v19</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -1197,7 +1197,7 @@ $('qsSkip').onclick=()=>{qs.i++;$('qsMsg').textContent='Skipped';qsDraw()};
 $('qsBack').onclick=()=>{if(qs.i>0){qs.i--;$('qsMsg').textContent='';qsDraw()}};
 $('qsDone').onclick=qsClose;
 /* built-in images shipped beside the page (img/<position>.<ext>); copied into this device's storage on first load */
-const BUILTIN={curled:'curled.jpg',lateral:'lateral.jpg',milk:'milk.jpg',lotus:'lotus.jpg',utphallaka:'utphallaka.png',indrani:'indrani.png',virsha:'virsha.jpg',yawn:'yawn.jpg',dhenuka:'dhenuka.jpg',tripadam:'tripadam.png',janukurpara:'janukurpara.jpg'};
+const BUILTIN={curled:'curled.jpg',lateral:'lateral.jpg',milk:'milk.jpg',lotus:'lotus.jpg',utphallaka:'utphallaka.png',indrani:'indrani.png',virsha:'virsha.jpg',yawn:'yawn.jpg',dhenuka:'dhenuka.jpg',tripadam:'tripadam.png',janukurpara:'janukurpara.jpg',nirvana:'nirvana.jpg',sammukha:'sammukha.png'};
 async function seedBuiltins(){
   const skip=new Set(store.get('noSeed',[]));let n=0;
   for(const [id,f] of Object.entries(BUILTIN)){
