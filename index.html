@@ -145,7 +145,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v17</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v18</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -422,7 +422,9 @@ const idb={
 };
 const media={
   mem:new Map(),ids:new Set(),
-  async get(id){try{return (await idb.tx('media','readonly',s=>s.get(id)))||this.mem.get(id)||null}catch(e){return this.mem.get(id)||null}},
+  async get(id){let v=null;try{v=(await idb.tx('media','readonly',s=>s.get(id)))||this.mem.get(id)||null}catch(e){v=this.mem.get(id)||null}
+    if(!v&&typeof BUILTIN!=='undefined'&&BUILTIN[id]&&!new Set(store.get('noSeed',[])).has(id)){try{const f=BUILTIN[id],r=await fetch(f.startsWith('data:')?f:'img/'+f);if(r.ok){const b=await r.blob();if(/^image\//.test(b.type)){v={kind:'image',blob:b};this.mem.set(id,v);this.ids.add(id)}}}catch(e){}}
+    return v},
   async set(id,v){try{await idb.tx('media','readwrite',s=>s.put(v,id));this.ids.add(id);return true}catch(e){this.mem.set(id,v);this.ids.add(id);return false}},
   async del(id){try{await idb.tx('media','readwrite',s=>s.delete(id))}catch(e){}this.mem.delete(id);this.ids.delete(id)},
   async load(){try{(await idb.tx('media','readonly',s=>s.getAllKeys())).forEach(k=>this.ids.add(k))}catch(e){}}
@@ -1102,7 +1104,7 @@ async function saveFor(id,f){try{if(navigator.storage&&navigator.storage.persist
 async function storageCheck(){
   let n=0,ok=true;try{n=(await idb.tx('media','readonly',s=>s.count()))||0}catch(e){ok=false}
   let prot='unknown';try{if(navigator.storage&&navigator.storage.persisted)prot=(await navigator.storage.persisted())?'yes':'no'}catch(e){}
-  $('storeInfo').textContent=ok?'Saved on this device: '+n+' photo'+(n===1?'':'s')+' or video'+(n===1?'':'s')+' · protected from cleanup: '+prot:'This browser is blocking saved files, so photos only last until the page reloads.';
+  $('storeInfo').textContent=ok?'Saved on this device: '+n+' photo'+(n===1?'':'s')+' or video'+(n===1?'':'s')+' · protected from cleanup: '+prot:'This browser is blocking saved files. Built-in images still show, but photos you add only last until the page reloads.';
 }
 $('imgBtn').onclick=()=>{if(current)$('imgIn').click()};
 $('imgIn').onchange=async e=>{const f=e.target.files[0];if(!f||!current)return;try{await saveFor(current.id,f)}catch(err){$('status').textContent='Could not read that file'}render();renderList();e.target.value=''};
@@ -1200,7 +1202,7 @@ async function seedBuiltins(){
   const skip=new Set(store.get('noSeed',[]));let n=0;
   for(const [id,f] of Object.entries(BUILTIN)){
     if(media.ids.has(id)||skip.has(id))continue;
-    try{const r=await fetch('img/'+f);if(!r.ok)continue;const b=await r.blob();if(!/^image\//.test(b.type))continue;if(await media.set(id,{kind:'image',blob:b}))n++}catch(e){}
+    try{const r=await fetch(f.startsWith('data:')?f:'img/'+f);if(!r.ok)continue;const b=await r.blob();if(!/^image\//.test(b.type))continue;if(await media.set(id,{kind:'image',blob:b}))n++}catch(e){}
   }
   if(n){renderList();render();storageCheck()}
 }
