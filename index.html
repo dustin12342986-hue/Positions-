@@ -145,7 +145,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v14</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v15</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -343,6 +343,8 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
   </div>
 
   <div class="card list" id="list"><h3>Positions</h3></div>
+  <div class="note" id="storeInfo" style="text-align:center"></div>
+  <div class="note" id="storeWarn" style="display:none;text-align:center;color:var(--accent)"></div>
 
   <div class="card">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">Past sessions</h3><button id="copyHist">Copy as text</button></div>
@@ -1076,7 +1078,15 @@ const isVideo=f=>/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm)$/i.test(f.name);
 const isAnim=f=>/gif|svg/.test(f.type)||/\.(gif|svg)$/i.test(f.name);
 const isMedia=f=>isVideo(f)||/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name);
 async function prep(f){if(isVideo(f))return {kind:'video',blob:f};if(isAnim(f))return {kind:'image',blob:f};return {kind:'image',blob:await shrink(f)}}
-async function saveFor(id,f){const ok=await media.set(id,await prep(f));if(!ok)$('status').textContent='This browser could not save it permanently. It will show until you close the page.'}
+async function saveFor(id,f){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  const ok=await media.set(id,await prep(f));
+  if(!ok){$('storeWarn').textContent='Warning: this browser did not save that file. It will disappear when the page reloads. Keep your originals and tell Claude.';$('storeWarn').style.display='block'}
+  storageCheck()}
+async function storageCheck(){
+  let n=0,ok=true;try{n=(await idb.tx('media','readonly',s=>s.count()))||0}catch(e){ok=false}
+  let prot='unknown';try{if(navigator.storage&&navigator.storage.persisted)prot=(await navigator.storage.persisted())?'yes':'no'}catch(e){}
+  $('storeInfo').textContent=ok?'Saved on this device: '+n+' photo'+(n===1?'':'s')+' or video'+(n===1?'':'s')+' · protected from cleanup: '+prot:'This browser is blocking saved files, so photos only last until the page reloads.';
+}
 $('imgBtn').onclick=()=>{if(current)$('imgIn').click()};
 $('imgIn').onchange=async e=>{const f=e.target.files[0];if(!f||!current)return;try{await saveFor(current.id,f)}catch(err){$('status').textContent='Could not read that file'}render();renderList();e.target.value=''};
 const norm=s=>s.toLowerCase().replace(/\.[^.]+$/,'').replace(/[^a-z0-9]/g,'');
@@ -1156,7 +1166,7 @@ async function renderOrphans(){
     const x=document.createElement('button');x.className='x';x.textContent='Delete';x.onclick=async()=>{await media.del(k);renderOrphans()};c.appendChild(x);
     g.appendChild(c)}
 }
-(async()=>{await media.load();await migrate();await remapOld();renderOrphans();await sessions.load();learn();renderList();renderHist()})();
+(async()=>{await media.load();await migrate();await remapOld();renderOrphans();storageCheck();await sessions.load();learn();renderList();renderHist()})();
 </script>
 </body>
 </html>
