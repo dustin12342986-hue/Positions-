@@ -145,7 +145,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v13</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v14</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -334,6 +334,12 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
       <input type="file" id="bulkFiles" accept="image/*,video/*,.gif,.mp4,.mov,.m4v,.webm" multiple>
     </div>
     <div class="note" id="bulkStatus"></div>
+  </div>
+
+  <div class="card manual" id="orphanCard">
+    <h3>Photos and videos without a position</h3>
+    <div class="note" style="margin-top:0">These were saved under a position name that's no longer in the list. Pick where each one goes.</div>
+    <div id="orphanGrid" class="mgrid"></div>
   </div>
 
   <div class="card list" id="list"><h3>Positions</h3></div>
@@ -1138,7 +1144,19 @@ $('matchSave').onclick=async()=>{
   $('matchStatus').textContent='Saved '+ok+'.'+(left.length?' '+left.length+' still need a position.':'');$('matchBar').style.display='flex';
   renderList();render();
 };
-(async()=>{await media.load();await migrate();await remapOld();await sessions.load();learn();renderList();renderHist()})();
+async function renderOrphans(){
+  const ids=[...media.ids].filter(k=>!POS.some(p=>p.id===k)),g=$('orphanGrid');
+  $('orphanCard').classList.toggle('show',ids.length>0);g.innerHTML='';
+  for(const k of ids){const m=await media.get(k);if(!m)continue;const u=URL.createObjectURL(m.blob);
+    const c=document.createElement('div');c.className='mcell';const pv=document.createElement('div');pv.className='pv';
+    const el=document.createElement(m.kind==='video'?'video':'img');el.src=u;if(m.kind==='video'){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}
+    pv.appendChild(el);c.appendChild(pv);
+    const sel=document.createElement('select');sel.innerHTML='<option value="">Choose a position</option>'+POS.map(p=>'<option value="'+p.id+'">'+p.name+(media.ids.has(p.id)?' (replace)':'')+'</option>').join('');
+    sel.onchange=async()=>{if(!sel.value)return;await media.set(sel.value,m);await media.del(k);renderOrphans();renderList();render()};c.appendChild(sel);
+    const x=document.createElement('button');x.className='x';x.textContent='Delete';x.onclick=async()=>{await media.del(k);renderOrphans()};c.appendChild(x);
+    g.appendChild(c)}
+}
+(async()=>{await media.load();await migrate();await remapOld();renderOrphans();await sessions.load();learn();renderList();renderHist()})();
 </script>
 </body>
 </html>
