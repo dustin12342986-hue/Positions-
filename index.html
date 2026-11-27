@@ -145,7 +145,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v16</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v17</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -1125,13 +1125,14 @@ $('stageBtn').onclick=async()=>{document.body.classList.add('stage');try{await d
 $('exitStage').onclick=async()=>{document.body.classList.remove('stage');try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('stage')});
 const thumbUrls=[];
+let listSeq=0;
 async function renderList(){
-  thumbUrls.splice(0).forEach(u=>URL.revokeObjectURL(u));
-  const L=$('list');L.innerHTML='<h3>Positions</h3><div class="note" style="margin-top:0">Tap Add to give any position its own photo or video.</div>';
+  const my=++listSeq;
+  const L=document.createElement('div');L.innerHTML='<h3>Positions</h3><div class="note" style="margin-top:0">Tap Add to give any position its own photo or video.</div>';const urls=[];
   for(const p of POS){const d=document.createElement('div');d.className='item'+(off.has(p.id)?' off':'');
     const has=media.ids.has(p.id),fav=posBonus[p.id];
     const th=document.createElement('div');th.className='thumb';th.textContent='none';
-    if(has){const m=await media.get(p.id);if(m){const u=URL.createObjectURL(m.blob);thumbUrls.push(u);th.textContent='';
+    if(has){const m=await media.get(p.id);if(m){const u=URL.createObjectURL(m.blob);urls.push(u);th.textContent='';
       const el=document.createElement(m.kind==='video'?'video':'img');el.src=u;if(m.kind==='video'){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}th.appendChild(el)}}
     d.appendChild(th);
     const nm=document.createElement('div');nm.className='nm';nm.textContent=p.name;
@@ -1139,9 +1140,12 @@ async function renderList(){
     const inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/*,.gif,.mp4,.mov,.m4v,.webm';
     inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{await saveFor(p.id,f)}catch(e){$('status').textContent='Could not read that file'}renderList();if(current&&current.id===p.id)render()};
     const a=document.createElement('button');a.textContent=has?'Replace':'Add';a.onclick=()=>inp.click();d.appendChild(a);d.appendChild(inp);
-    if(has){const r=document.createElement('button');r.textContent='Remove';r.onclick=async()=>{await media.del(p.id);renderList();render()};d.appendChild(r)}
+    if(has){const r=document.createElement('button');r.textContent='Remove';r.onclick=async()=>{await media.del(p.id);if(BUILTIN[p.id]){const k=new Set(store.get('noSeed',[]));k.add(p.id);store.set('noSeed',[...k])}renderList();render();storageCheck()};d.appendChild(r)}
     const t=document.createElement('button');t.textContent=off.has(p.id)?'Turn on':'Skip';t.onclick=()=>{off.has(p.id)?off.delete(p.id):off.add(p.id);store.set('off',[...off]);renderList()};d.appendChild(t);
     L.appendChild(d)}
+  if(my!==listSeq){urls.forEach(u=>URL.revokeObjectURL(u));return}
+  thumbUrls.splice(0).forEach(u=>URL.revokeObjectURL(u));thumbUrls.push(...urls);
+  $('list').replaceChildren(...L.childNodes);
 }
 /* match picker: choose a position for each file */
 let matchItems=[];
@@ -1190,6 +1194,16 @@ function qsClose(){$('qsBox').classList.remove('show');if(qs.url)URL.revokeObjec
 $('qsSkip').onclick=()=>{qs.i++;$('qsMsg').textContent='Skipped';qsDraw()};
 $('qsBack').onclick=()=>{if(qs.i>0){qs.i--;$('qsMsg').textContent='';qsDraw()}};
 $('qsDone').onclick=qsClose;
+/* built-in images shipped beside the page (img/<position>.<ext>); copied into this device's storage on first load */
+const BUILTIN={curled:'curled.jpg',lateral:'lateral.jpg',milk:'milk.jpg',lotus:'lotus.jpg',utphallaka:'utphallaka.png',indrani:'indrani.png',virsha:'virsha.jpg',yawn:'yawn.jpg',dhenuka:'dhenuka.jpg',tripadam:'tripadam.png',janukurpara:'janukurpara.jpg'};
+async function seedBuiltins(){
+  const skip=new Set(store.get('noSeed',[]));let n=0;
+  for(const [id,f] of Object.entries(BUILTIN)){
+    if(media.ids.has(id)||skip.has(id))continue;
+    try{const r=await fetch('img/'+f);if(!r.ok)continue;const b=await r.blob();if(!/^image\//.test(b.type))continue;if(await media.set(id,{kind:'image',blob:b}))n++}catch(e){}
+  }
+  if(n){renderList();render();storageCheck()}
+}
 async function renderOrphans(){
   const ids=[...media.ids].filter(k=>!POS.some(p=>p.id===k)),g=$('orphanGrid');
   $('orphanCard').classList.toggle('show',ids.length>0);g.innerHTML='';
@@ -1202,7 +1216,7 @@ async function renderOrphans(){
     const x=document.createElement('button');x.className='x';x.textContent='Delete';x.onclick=async()=>{await media.del(k);renderOrphans()};c.appendChild(x);
     g.appendChild(c)}
 }
-(async()=>{await media.load();await migrate();await remapOld();renderOrphans();storageCheck();await sessions.load();learn();renderList();renderHist()})();
+(async()=>{await media.load();await migrate();await remapOld();await seedBuiltins();renderOrphans();storageCheck();await sessions.load();learn();renderList();renderHist()})();
 </script>
 </body>
 </html>
