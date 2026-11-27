@@ -145,7 +145,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v15</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v16</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -308,6 +308,23 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
       </select>
     </div>
     <div class="note">Say "Tempo stay", "Tempo next", "Tempo go back", "Tempo slower", "Tempo faster", "Tempo follow the music", "Tempo pause" or "Tempo play". Starting with "Tempo" keeps song lyrics from setting off commands. Voice runs through your browser's speech service (Google in Chrome, Apple in Safari).</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick sort</h3>
+    <div class="note" style="margin-top:0">Pick all your photos and videos at once. Each one shows big, and you tap the position it goes with. It saves right away and jumps to the next one.</div>
+    <div class="row" style="margin-top:10px">
+      <label class="btn primary" for="qsIn">Choose photos and videos</label>
+      <input type="file" id="qsIn" accept="image/*,video/*,.gif,.mp4,.mov,.m4v,.webm" multiple>
+    </div>
+  </div>
+  <div class="overlay" id="qsBox" style="align-items:stretch;padding:12px">
+    <div class="card" style="max-width:720px;margin:auto;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between"><b id="qsCount" style="font-family:var(--serif);font-size:20px"></b><button id="qsDone">Done</button></div>
+      <div class="pv" id="qsPv" style="aspect-ratio:4/3;max-height:42vh;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"></div>
+      <div id="qsBtns" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px"></div>
+      <div class="row" style="justify-content:space-between"><button id="qsBack">Back</button><span class="note" id="qsMsg" style="margin:0"></span><button id="qsSkip">Skip</button></div>
+    </div>
   </div>
 
   <div class="card">
@@ -1154,6 +1171,25 @@ $('matchSave').onclick=async()=>{
   $('matchStatus').textContent='Saved '+ok+'.'+(left.length?' '+left.length+' still need a position.':'');$('matchBar').style.display='flex';
   renderList();render();
 };
+/* quick sort: one file at a time, one tap per file */
+const qs={files:[],i:0,url:null};
+$('qsIn').onchange=e=>{qs.files=[...e.target.files].filter(isMedia);e.target.value='';if(!qs.files.length)return;qs.i=0;$('qsBox').classList.add('show');qsDraw()};
+function qsDraw(){
+  if(qs.url){URL.revokeObjectURL(qs.url);qs.url=null}
+  if(qs.i>=qs.files.length){qsClose();return}
+  const f=qs.files[qs.i];$('qsCount').textContent=(qs.i+1)+' of '+qs.files.length;
+  qs.url=URL.createObjectURL(f);const pv=$('qsPv');pv.innerHTML='';
+  const el=document.createElement(isVideo(f)?'video':'img');el.src=qs.url;el.style.cssText='width:100%;height:100%;object-fit:contain';
+  if(isVideo(f)){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}pv.appendChild(el);
+  const g=guessPos(f.name),b=$('qsBtns');b.innerHTML='';
+  POS.forEach(p=>{const x=document.createElement('button');x.style.cssText='padding:10px 8px;font-size:15px;border-radius:12px';
+    x.textContent=p.name+(media.ids.has(p.id)?' ✓':'');if(g&&g.id===p.id)x.classList.add('primary');
+    x.onclick=async()=>{x.disabled=true;try{await saveFor(p.id,f);$('qsMsg').textContent='Saved to '+p.name}catch(err){$('qsMsg').textContent='Could not read that file'}qs.i++;qsDraw()};b.appendChild(x)});
+}
+function qsClose(){$('qsBox').classList.remove('show');if(qs.url)URL.revokeObjectURL(qs.url);qs.url=null;qs.files=[];renderList();render();storageCheck()}
+$('qsSkip').onclick=()=>{qs.i++;$('qsMsg').textContent='Skipped';qsDraw()};
+$('qsBack').onclick=()=>{if(qs.i>0){qs.i--;$('qsMsg').textContent='';qsDraw()}};
+$('qsDone').onclick=qsClose;
 async function renderOrphans(){
   const ids=[...media.ids].filter(k=>!POS.some(p=>p.id===k)),g=$('orphanGrid');
   $('orphanCard').classList.toggle('show',ids.length>0);g.innerHTML='';
