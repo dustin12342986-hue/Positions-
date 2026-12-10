@@ -65,6 +65,8 @@ label{color:var(--muted);font-size:15px}
 .off .nm{opacity:.4}
 .thumb{width:64px;height:48px;border-radius:8px;overflow:hidden;background:var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb{position:relative}.thumb .badge{position:absolute;right:3px;bottom:2px;font-size:11px;color:#fff;text-shadow:0 0 4px #000}
+.list .item{flex-wrap:wrap}.list .item .nm{min-width:140px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .mcell{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 .mcell .pv{aspect-ratio:4/3;background:var(--line)}
@@ -145,7 +147,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 </head>
 <body>
 <div class="wrap">
-  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v20</span></h1>
+  <h1>Tempo <span style="font-size:14px;color:var(--muted);font-weight:400">v21</span></h1>
   <p class="sub">Let the music lead. Tempo reads every song and sets the pace, one Kama Sutra position at a time.</p>
 
   <div class="row">
@@ -277,6 +279,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
       <div class="hold" id="pHold"></div>
       <div class="pulse" id="pulse"></div>
       <div class="img" id="pImg">Your image or video shows here</div>
+      <div class="row" id="pView" style="justify-content:center;display:none"><button id="vPic" style="padding:6px 14px;font-size:14px">Picture</button><button id="vDemo" style="padding:6px 14px;font-size:14px">Demo</button></div>
       <p id="pDesc"></p>
     </div>
     <div class="row normalonly" style="justify-content:center;margin-top:8px">
@@ -334,7 +337,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 
   <div class="card">
     <h3>Quick sort</h3>
-    <div class="note" style="margin-top:0">Pick all your photos and videos at once. Each one shows big, and you tap the position it goes with. It saves right away and jumps to the next one.</div>
+    <div class="note" style="margin-top:0">Pick all your photos, GIFs and videos at once. Each one shows big, and you tap the position it goes with. GIFs and videos save as demos and photos as pictures, and you can switch that. It saves right away and jumps to the next one.</div>
     <div class="row" style="margin-top:10px">
       <label class="btn primary" for="qsIn">Choose photos and videos</label>
       <input type="file" id="qsIn" accept="image/*,video/*,.gif,.mp4,.mov,.m4v,.webm" multiple>
@@ -344,6 +347,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
     <div class="card" style="max-width:720px;margin:auto;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:10px">
       <div class="row" style="justify-content:space-between"><b id="qsCount" style="font-family:var(--serif);font-size:20px"></b><button id="qsDone">Done</button></div>
       <div class="pv" id="qsPv" style="aspect-ratio:4/3;max-height:42vh;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"></div>
+      <div class="row" style="justify-content:center"><span class="note" style="margin:0">Save as</span><button id="qsPic" style="padding:6px 14px;font-size:14px">Picture</button><button id="qsDemo" style="padding:6px 14px;font-size:14px">Demo</button></div>
       <div id="qsBtns" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px"></div>
       <div class="row" style="justify-content:space-between"><button id="qsBack">Back</button><span class="note" id="qsMsg" style="margin:0"></span><button id="qsSkip">Skip</button></div>
     </div>
@@ -365,7 +369,7 @@ body.stage .img{box-shadow:0 0 80px rgba(176,58,85,.25),inset 0 0 60px rgba(0,0,
 
   <div class="card">
     <h3>Add images, GIFs and videos in bulk</h3>
-    <div class="note" style="margin-top:0">Each file is matched by name, English or Sanskrit, for example lotus.gif, indrani.mp4 or sammukha.png. Common names like cowgirl or doggy also work. Videos play muted on a loop.</div>
+    <div class="note" style="margin-top:0">Each file is matched by name, English or Sanskrit. Photos go in as the picture and GIFs or videos as the demo. To force a demo, end the name with demo, like lotus-demo.jpg. Common names like cowgirl or doggy also work.</div>
     <div class="row" style="margin-top:10px">
       <label class="btn" for="bulkDir">Choose folder</label>
       <input type="file" id="bulkDir" webkitdirectory multiple>
@@ -599,6 +603,7 @@ function goBack(){const h=history.pop();if(!h)return;if(current)sessLogEnd();cur
 function setLocked(v){locked=v;['stayBtn','stay2'].forEach(id=>{$(id).classList.toggle('on',v);$(id).textContent=v?'Staying':'Stay'});renderHold()}
 $('stayBtn').onclick=$('stay2').onclick=()=>setLocked(!locked);
 $('nextBtn').onclick=$('next2').onclick=()=>manualNext();
+$('vPic').onclick=()=>{store.set('showDemo',false);render()};$('vDemo').onclick=()=>{store.set('showDemo',true);render()};
 $('backBtn').onclick=$('back2').onclick=()=>goBack();
 const songMode=()=>mode==='file'||mode==='spotify';
 function curSong(){return mode==='spotify'?sp.song:queue[qi]}
@@ -621,7 +626,7 @@ async function renderUpNext(){
   $('unT').textContent='Up next in '+Math.ceil(nx)+'s';$('unName').textContent=p.name;
   if(unId!==p.id){unId=p.id;const pv=$('unPv');pv.textContent=p.s;
     if(unUrl){URL.revokeObjectURL(unUrl);unUrl=null}
-    const m=await media.get(p.id);if(m&&unId===p.id){unUrl=URL.createObjectURL(m.blob);pv.innerHTML='';const el=document.createElement(m.kind==='video'?'video':'img');el.src=unUrl;
+    const m=(await media.get(p.id))||(await media.get(DK(p.id)));if(m&&unId===p.id){unUrl=URL.createObjectURL(m.blob);pv.innerHTML='';const el=document.createElement(m.kind==='video'?'video':'img');el.src=unUrl;
       if(m.kind==='video'){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}pv.appendChild(el)}}
   box.classList.add('show');
 }
@@ -633,9 +638,12 @@ async function render(){
   if(!current)return;
   $('pName').textContent=current.name;$('pLvl').textContent=current.s+' · '+current.lvl;$('pDesc').textContent=current.d;
   $('pPace').textContent=paceText(curBpm());
-  const seq=++renderSeq,m=await media.get(current.id);if(seq!==renderSeq)return;
+  const seq=++renderSeq,pic=await media.get(current.id),demo=await media.get(DK(current.id));if(seq!==renderSeq)return;
+  const tg=$('pView');tg.style.display=pic&&demo?'flex':'none';
+  const wantDemo=store.get('showDemo',true),m=demo&&(wantDemo||!pic)?demo:pic;
+  $('vPic').classList.toggle('on',m===pic&&!!pic);$('vDemo').classList.toggle('on',m===demo&&!!demo);
   const box=$('pImg');if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
-  if(!m){box.textContent='Your image or video shows here';return}
+  if(!m){box.textContent='Add a picture or a demo for this position';return}
   mediaUrl=URL.createObjectURL(m.blob);box.innerHTML='';
   if(m.kind==='video'){const v=document.createElement('video');v.src=mediaUrl;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');box.appendChild(v);v.play().catch(()=>{})}
   else{const i=document.createElement('img');i.alt='';i.src=mediaUrl;box.appendChild(i)}
@@ -1177,7 +1185,9 @@ const isVideo=f=>/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm)$/i.test(f.name);
 const isAnim=f=>/gif|svg/.test(f.type)||/\.(gif|svg)$/i.test(f.name);
 const isMedia=f=>isVideo(f)||/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name);
 async function prep(f){if(isVideo(f))return {kind:'video',blob:f};if(isAnim(f))return {kind:'image',blob:f};return {kind:'image',blob:await shrink(f)}}
-async function saveFor(id,f){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+const DK=id=>id+'#demo';
+const autoSlot=f=>isVideo(f)||isAnim(f)?'demo':'pic';
+async function saveFor(id,f,slot){if(slot==='demo')id=DK(id);try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
   const ok=await media.set(id,await prep(f));
   if(!ok){$('storeWarn').textContent='Warning: this browser did not save that file. It will disappear when the page reloads. Keep your originals and tell Claude.';$('storeWarn').style.display='block'}
   storageCheck()}
@@ -1191,8 +1201,8 @@ $('imgIn').onchange=async e=>{const f=e.target.files[0];if(!f||!current)return;t
 const norm=s=>s.toLowerCase().replace(/\.[^.]+$/,'').replace(/[^a-z0-9]/g,'');
 async function bulk(e){
   const files=[...e.target.files].filter(isMedia);let ok=0,skipped=[];$('bulkStatus').textContent='Adding...';
-  for(const f of files){const k=norm(f.name.split('/').pop());const p=POS.find(p=>norm(p.id)===k||norm(p.name)===k||(p.a||[]).some(x=>norm(x)===k));
-    if(!p){skipped.push(f.name);continue}try{await saveFor(p.id,f);ok++}catch(err){skipped.push(f.name)}}
+  for(const f of files){let k=norm(f.name.split('/').pop()),slot=autoSlot(f);if(k.length>4&&k.endsWith('demo')){k=k.slice(0,-4);slot='demo'}const p=POS.find(p=>norm(p.id)===k||norm(p.name)===k||(p.a||[]).some(x=>norm(x)===k));
+    if(!p){skipped.push(f.name);continue}try{await saveFor(p.id,f,slot);ok++}catch(err){skipped.push(f.name)}}
   $('bulkStatus').textContent=`Added ${ok} file${ok===1?'':'s'}.`+(skipped.length?` Not matched: ${skipped.join(', ')}`:'');e.target.value='';render();renderList();
 }
 $('bulkDir').onchange=bulk;$('bulkFiles').onchange=bulk;
@@ -1210,19 +1220,28 @@ const thumbUrls=[];
 let listSeq=0;
 async function renderList(){
   const my=++listSeq;
-  const L=document.createElement('div');L.innerHTML='<h3>Positions</h3><div class="note" style="margin-top:0">Tap Add to give any position its own photo or video.</div>';const urls=[];
+  const L=document.createElement('div');L.innerHTML='<h3>Positions</h3><div class="note" style="margin-top:0">Each position has a picture and a demo. Demos can be GIFs or videos and play on a loop.</div>';const urls=[];
   for(const p of POS){const d=document.createElement('div');d.className='item'+(off.has(p.id)?' off':'');
     const has=media.ids.has(p.id),fav=posBonus[p.id];
-    const th=document.createElement('div');th.className='thumb';th.textContent='none';
+    const th=document.createElement('div');th.className='thumb';th.textContent='no picture';
     if(has){const m=await media.get(p.id);if(m){const u=URL.createObjectURL(m.blob);urls.push(u);th.textContent='';
       const el=document.createElement(m.kind==='video'?'video':'img');el.src=u;if(m.kind==='video'){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}th.appendChild(el)}}
     d.appendChild(th);
+    const hasD=media.ids.has(DK(p.id)),thd=document.createElement('div');thd.className='thumb demo';thd.textContent='no demo';
+    if(hasD){const m=await media.get(DK(p.id));if(m){const u=URL.createObjectURL(m.blob);urls.push(u);thd.textContent='';
+      const el=document.createElement(m.kind==='video'?'video':'img');el.src=u;if(m.kind==='video'){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}thd.appendChild(el);
+      const bd=document.createElement('span');bd.className='badge';bd.textContent='▶';thd.appendChild(bd)}}
+    d.appendChild(thd);
     const nm=document.createElement('div');nm.className='nm';nm.textContent=p.name;
     const sm=document.createElement('small');sm.textContent=p.s+' · '+p.lvl+' · '+p.bpm[0]+' to '+p.bpm[1]+' BPM'+(fav>.02?' · a favorite':'');nm.appendChild(sm);d.appendChild(nm);
     const inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/*,.gif,.mp4,.mov,.m4v,.webm';
     inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{await saveFor(p.id,f)}catch(e){$('status').textContent='Could not read that file'}renderList();if(current&&current.id===p.id)render()};
-    const a=document.createElement('button');a.textContent=has?'Replace':'Add';a.onclick=()=>inp.click();d.appendChild(a);d.appendChild(inp);
-    if(has){const r=document.createElement('button');r.textContent='Remove';r.onclick=async()=>{await media.del(p.id);if(BUILTIN[p.id]){const k=new Set(store.get('noSeed',[]));k.add(p.id);store.set('noSeed',[...k])}renderList();render();storageCheck()};d.appendChild(r)}
+    const a=document.createElement('button');a.textContent=has?'Replace picture':'Add picture';a.onclick=()=>inp.click();d.appendChild(a);d.appendChild(inp);
+    if(has){const r=document.createElement('button');r.textContent='Remove picture';r.onclick=async()=>{await media.del(p.id);if(BUILTIN[p.id]){const k=new Set(store.get('noSeed',[]));k.add(p.id);store.set('noSeed',[...k])}renderList();render();storageCheck()};d.appendChild(r)}
+    const inpD=document.createElement('input');inpD.type='file';inpD.accept='image/gif,video/*,image/*,.gif,.mp4,.mov,.m4v,.webm';
+    inpD.onchange=async()=>{const f=inpD.files[0];if(!f)return;try{await saveFor(p.id,f,'demo')}catch(e){$('status').textContent='Could not read that file'}renderList();if(current&&current.id===p.id)render()};
+    const ad=document.createElement('button');ad.textContent=hasD?'Replace demo':'Add demo';ad.onclick=()=>inpD.click();d.appendChild(ad);d.appendChild(inpD);
+    if(hasD){const rd=document.createElement('button');rd.textContent='Remove demo';rd.onclick=async()=>{await media.del(DK(p.id));renderList();render();storageCheck()};d.appendChild(rd)}
     const t=document.createElement('button');t.textContent=off.has(p.id)?'Turn on':'Skip';t.onclick=()=>{off.has(p.id)?off.delete(p.id):off.add(p.id);store.set('off',[...off]);renderList()};d.appendChild(t);
     L.appendChild(d)}
   if(my!==listSeq){urls.forEach(u=>URL.revokeObjectURL(u));return}
@@ -1252,14 +1271,14 @@ $('matchClear').onclick=()=>{matchItems.forEach(x=>URL.revokeObjectURL(x.url));m
 $('matchSave').onclick=async()=>{
   const todo=matchItems.filter(x=>x.pos);if(!todo.length){$('matchStatus').textContent='Choose a position for at least one file';return}
   $('matchStatus').textContent='Saving...';let ok=0;
-  for(const it of todo){try{await saveFor(it.pos,it.f);ok++}catch(e){}}
+  for(const it of todo){try{await saveFor(it.pos,it.f,autoSlot(it.f));ok++}catch(e){}}
   const left=matchItems.filter(x=>!x.pos);matchItems.filter(x=>x.pos).forEach(x=>URL.revokeObjectURL(x.url));matchItems=left;drawMatch();
   $('matchStatus').textContent='Saved '+ok+'.'+(left.length?' '+left.length+' still need a position.':'');$('matchBar').style.display='flex';
   renderList();render();
 };
 /* quick sort: one file at a time, one tap per file */
 const qs={files:[],i:0,url:null};
-$('qsIn').onchange=e=>{qs.files=[...e.target.files].filter(isMedia);e.target.value='';if(!qs.files.length)return;qs.i=0;$('qsBox').classList.add('show');qsDraw()};
+$('qsIn').onchange=e=>{qs.manualSlot=false;qs.files=[...e.target.files].filter(isMedia);e.target.value='';if(!qs.files.length)return;qs.i=0;$('qsBox').classList.add('show');qsDraw()};
 function qsDraw(){
   if(qs.url){URL.revokeObjectURL(qs.url);qs.url=null}
   if(qs.i>=qs.files.length){qsClose();return}
@@ -1267,15 +1286,17 @@ function qsDraw(){
   qs.url=URL.createObjectURL(f);const pv=$('qsPv');pv.innerHTML='';
   const el=document.createElement(isVideo(f)?'video':'img');el.src=qs.url;el.style.cssText='width:100%;height:100%;object-fit:contain';
   if(isVideo(f)){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}pv.appendChild(el);
+  if(!qs.manualSlot)qs.slot=autoSlot(f);$('qsPic').classList.toggle('on',qs.slot==='pic');$('qsDemo').classList.toggle('on',qs.slot==='demo');
   const g=guessPos(f.name),b=$('qsBtns');b.innerHTML='';
   POS.forEach(p=>{const x=document.createElement('button');x.style.cssText='padding:10px 8px;font-size:15px;border-radius:12px';
-    x.textContent=p.name+(media.ids.has(p.id)?' ✓':'');if(g&&g.id===p.id)x.classList.add('primary');
-    x.onclick=async()=>{x.disabled=true;try{await saveFor(p.id,f);$('qsMsg').textContent='Saved to '+p.name}catch(err){$('qsMsg').textContent='Could not read that file'}qs.i++;qsDraw()};b.appendChild(x)});
+    x.textContent=p.name+(media.ids.has(qs.slot==='demo'?DK(p.id):p.id)?' ✓':'');if(g&&g.id===p.id)x.classList.add('primary');
+    x.onclick=async()=>{x.disabled=true;try{await saveFor(p.id,f,qs.slot);$('qsMsg').textContent='Saved '+(qs.slot==='demo'?'demo':'picture')+' to '+p.name}catch(err){$('qsMsg').textContent='Could not read that file'}qs.i++;qsDraw()};b.appendChild(x)});
 }
 function qsClose(){$('qsBox').classList.remove('show');if(qs.url)URL.revokeObjectURL(qs.url);qs.url=null;qs.files=[];renderList();render();storageCheck()}
 $('qsSkip').onclick=()=>{qs.i++;$('qsMsg').textContent='Skipped';qsDraw()};
 $('qsBack').onclick=()=>{if(qs.i>0){qs.i--;$('qsMsg').textContent='';qsDraw()}};
 $('qsDone').onclick=qsClose;
+$('qsPic').onclick=()=>{qs.slot='pic';qs.manualSlot=true;qsDraw()};$('qsDemo').onclick=()=>{qs.slot='demo';qs.manualSlot=true;qsDraw()};
 /* built-in images shipped beside the page (img/<position>.<ext>); copied into this device's storage on first load */
 const BUILTIN={curled:'curled.jpg',lateral:'lateral.jpg',milk:'milk.jpg',lotus:'lotus.jpg',utphallaka:'utphallaka.png',indrani:'indrani.png',virsha:'virsha.jpg',yawn:'yawn.jpg',dhenuka:'dhenuka.jpg',tripadam:'tripadam.png',janukurpara:'janukurpara.jpg',nirvana:'nirvana.jpg',sammukha:'sammukha.png'};
 async function seedBuiltins(){
@@ -1287,7 +1308,7 @@ async function seedBuiltins(){
   if(n){renderList();render();storageCheck()}
 }
 async function renderOrphans(){
-  const ids=[...media.ids].filter(k=>!POS.some(p=>p.id===k)),g=$('orphanGrid');
+  const ids=[...media.ids].filter(k=>!POS.some(p=>p.id===k.split('#')[0])),g=$('orphanGrid');
   $('orphanCard').classList.toggle('show',ids.length>0);g.innerHTML='';
   for(const k of ids){const m=await media.get(k);if(!m)continue;const u=URL.createObjectURL(m.blob);
     const c=document.createElement('div');c.className='mcell';const pv=document.createElement('div');pv.className='pv';
